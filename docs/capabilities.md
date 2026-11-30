@@ -48,7 +48,7 @@ Unlike the in-backoffice Copilot (which can read the tree but only writes to the
 
 ### AI Content Generation (Copilot & Agents)
 
-Configured in the backoffice under **Settings → AI**. The current stack runs the `Umbraco.AI` 17.x suite — the Copilot chat surface (`Umbraco.AI.Agent.Copilot` / `.UI`) plus provider integrations for Anthropic, OpenAI, and Google.
+Configured in the backoffice under **Settings → AI**. The current stack runs the `Umbraco.AI` 18.x suite — the Copilot chat surfaces (`Umbraco.AI.Agent.Copilot` / `.UI` for the docked sidebar, `Umbraco.AI.Agent.Copilot.Workspace` for the standalone **Copilot** section) plus provider integrations for Anthropic, OpenAI, and Google.
 
 | Capability | Notes |
 |---|---|
@@ -226,10 +226,10 @@ Playwright suite under [`tests/e2e/`](https://github.com/robot-denny/ai-sketchla
 
 **Two AI surfaces, very different reach.** Most "can AI do X?" questions resolve once you know *which* surface is meant — a limitation of one is often a capability of the other:
 
-- **Copilot** — the in-backoffice chat UI. Scoped to the page open in the editor; assists while the editor stays in control.
+- **Copilot** — the in-backoffice chat UI, in two forms. The **docked sidebar** (Contextual Copilot) is scoped to the page open in the editor and assists while the editor stays in control. The **Copilot section** (Copilot Workspace) holds saved, searchable conversations that aren't tied to one open item; its write reach hasn't been exercised here yet, so the boundaries below are verified for the sidebar only.
 - **MCP-orchestrated** (Claude Code / Desktop) — external tooling with tree-wide **read + write** across the `document` / `media` / `document-type` / `data-type` collections. This is what the *Working Capabilities* above describe.
 
-### Copilot (in-backoffice) — intentional design boundaries
+### Copilot sidebar (in-backoffice) — intentional design boundaries
 
 These are deliberate constraints that keep the in-editor assistant supporting human judgment, not replacing it — **not** limits of AI-on-Umbraco generally (MCP orchestration crosses most of them).
 

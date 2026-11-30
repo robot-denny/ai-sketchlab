@@ -61,12 +61,14 @@
          the mixed 18.x minors below. The minimums are interlocked, so move the family as ONE unit: the
          OpenAI/Anthropic providers require AI.Core >= 18.8.0 (Google >= 18.7.0); AI.Agent.Deploy 18.1.2
          requires AI.Agent.Startup >= 18.4.2 and AI.Deploy >= 18.4.0; AI.Search.Core 18.0.7 requires
-         Umbraco.Cms.Search.Core [18.0.0, 18.999.999).
+         Umbraco.Cms.Search.Core [18.0.0, 18.999.999); AI.Agent.Copilot.Workspace 18.3.3 requires
+         AI.Core/AI.Startup >= 18.8.2 and AI.Agent.Core >= 18.4.4.
          (AI.Core and AI.Startup are internal components pulled transitively by the Umbraco.AI
          metapackage — they are not separate PackageReference lines; only Umbraco.AI is.) -->
-    <PackageReference Include="Umbraco.AI" Version="18.8.1" />
+    <PackageReference Include="Umbraco.AI" Version="18.8.2" />
     <PackageReference Include="Umbraco.AI.Agent" Version="18.4.4" />
     <PackageReference Include="Umbraco.AI.Agent.Copilot" Version="18.2.2" />
+    <PackageReference Include="Umbraco.AI.Agent.Copilot.Workspace" Version="18.3.3" />
     <PackageReference Include="Umbraco.AI.Agent.Deploy" Version="18.1.2" />
     <PackageReference Include="Umbraco.AI.Agent.UI" Version="18.4.0" />
     <PackageReference Include="Umbraco.AI.AGUI" Version="18.4.4" />

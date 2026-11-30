@@ -1,5 +1,11 @@
 import { test } from '@umbraco/playwright-testhelpers';
-import { expect, findNavLinkForTemplate, prepareForScreenshot, screenshotOptions } from '../_helpers';
+import {
+  expect,
+  findNavLinkForTemplate,
+  prepareForScreenshot,
+  screenshotOptions,
+  stabilizeArticleContent,
+} from '../_helpers';
 
 // Page-template screenshot (Step 6, _plans/arch-safety-net.md).
 //
@@ -14,12 +20,12 @@ import { expect, findNavLinkForTemplate, prepareForScreenshot, screenshotOptions
 // Names like "Four Ethical Frameworks" or "The First Article" can be
 // renamed/reordered without breaking the test.
 //
-// Dynamic regions to mask:
-//   - `.byline` — contains author name + article date + read-time. Author/date
-//     can change without the layout regressing.
-//   - The "next/previous" navigation section at the bottom shifts as sibling
-//     articles are added or reordered; mask `section.next`.
-//   - Standard timestamps (`time, .post-meta, .article-meta`).
+// Content stability: whichever article is first changes with every publish,
+// and its title, hero, body length and prev/next links change with every
+// edit. `stabilizeArticleContent` replaces all of that with fixed specimen
+// content before capture, so the baseline tests the article TEMPLATE
+// (header, byline, hero, rich-text typography, prev/next section) and never
+// needs a regen for a content change. Timestamps stay masked defensively.
 
 test.describe('Screenshot: article page template', () => {
   test('renders article page matching baseline', async ({ page }) => {
@@ -49,15 +55,13 @@ test.describe('Screenshot: article page template', () => {
       timeout: 10_000,
     });
 
+    await stabilizeArticleContent(page);
+
     await expect(page).toHaveScreenshot(
       'article.png',
       screenshotOptions({
         fullPage: true,
-        mask: [
-          page.locator('.byline'),
-          page.locator('section.next'),
-          page.locator('time, .post-meta, .article-meta'),
-        ],
+        mask: [page.locator('time, .post-meta, .article-meta')],
       }),
     );
   });

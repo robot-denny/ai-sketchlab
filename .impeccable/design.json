@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T17:08:05Z",
+  "title": "Design System: AI Sketchlab",
+  "extensions": {
+    "colorMeta": {
+      "signal-red": { "role": "primary", "displayName": "Signal Red", "canonical": "oklch(55.1% 0.172 30)", "tonalRamp": ["#1F0000", "#4E0000", "#781108", "#A42C20", "#CF5141", "#EF806F", "#FFAD9D", "#FFE0D7"] },
+      "signal-red-deep": { "role": "primary", "displayName": "Signal Red Deep" },
+      "signal-red-blush": { "role": "primary", "displayName": "Signal Red Blush" },
+      "ink-bronze": { "role": "secondary", "displayName": "Ink Bronze", "canonical": "oklch(50.9% 0.061 67)", "tonalRamp": ["#110903", "#321F0A", "#523A20", "#755738", "#977A5D", "#B99F86", "#DDC6B0", "#F9ECE0"] },
+      "ink-bronze-deep": { "role": "secondary", "displayName": "Ink Bronze Deep" },
+      "warm-bronze": { "role": "secondary", "displayName": "Warm Bronze", "canonical": "oklch(55.2% 0.062 67)", "tonalRamp": ["#110903", "#32200C", "#523A22", "#74573A", "#997A5A", "#BB9F83", "#DEC6AE", "#F9ECDF"] },
+      "slate-teal": { "role": "tertiary", "displayName": "Slate Teal", "canonical": "oklch(50.4% 0.038 203)", "tonalRamp": ["#050D0E", "#12282A", "#2A4547", "#446467", "#698789", "#90AAAD", "#B9CFD1", "#E5F1F2"] },
+      "warm-stone-ink": { "role": "neutral", "displayName": "Warm Stone Ink", "tonalRamp": ["#1C1917", "#57534E", "#78716C", "#A8A29E", "#C4BCB4", "#E0DAD4", "#EDE8E3", "#F5F0EB"] },
+      "muted-stone": { "role": "neutral", "displayName": "Muted Stone" },
+      "soft-stone": { "role": "neutral", "displayName": "Soft Stone" },
+      "cream-paper": { "role": "neutral", "displayName": "Cream Paper", "tonalRamp": ["#1C1917", "#57534E", "#78716C", "#C4BCB4", "#E0DAD4", "#EDE8E3", "#F5F0EB", "#FFFCF9"] },
+      "linen": { "role": "neutral", "displayName": "Linen" },
+      "oat-well": { "role": "neutral", "displayName": "Oat Well" },
+      "hairline-stone": { "role": "neutral", "displayName": "Hairline Stone" },
+      "rule-stone": { "role": "neutral", "displayName": "Rule Stone" },
+      "machine-anthracite": { "role": "neutral", "displayName": "Machine Anthracite", "tonalRamp": ["#101014", "#1A1A1E", "#202026", "#252530", "#2D2D38", "#3A3A42", "#A8A29E", "#F0EDE8"] },
+      "machine-charcoal": { "role": "neutral", "displayName": "Machine Charcoal" },
+      "machine-rule": { "role": "neutral", "displayName": "Machine Rule" },
+      "machine-obsidian": { "role": "neutral", "displayName": "Machine Obsidian" },
+      "bone-on-dark": { "role": "neutral", "displayName": "Bone" },
+      "ash-on-dark": { "role": "neutral", "displayName": "Ash" },
+      "moss-success": { "role": "status", "displayName": "Moss", "canonical": "oklch(52.5% 0.098 149)", "tonalRamp": ["#020F04", "#032D0F", "#1A4B26", "#336C3F", "#588F62", "#83B38A", "#AED7B4", "#DFF5E2"] },
+      "ochre-warning": { "role": "status", "displayName": "Ochre", "canonical": "oklch(65.2% 0.132 82)", "tonalRamp": ["#150800", "#361F00", "#583900", "#7C5600", "#A57700", "#CB9C3F", "#EDC479", "#FEECCC"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page-head and article H1s, capped at 18–22ch." },
+      "headline": { "displayName": "Headline", "purpose": "In-body H1/H2, card titles, archive year markers." },
+      "dek": { "displayName": "Dek", "purpose": "Light-italic standfirsts and pull quotes; the authored voice." },
+      "title": { "displayName": "Title", "purpose": "H3: uppercase sans 600." },
+      "body": { "displayName": "Body", "purpose": "Running prose at 18px root in a 780px column." },
+      "label": { "displayName": "Label", "purpose": "Buttons, main nav, footer nav." },
+      "overline": { "displayName": "Overline / Meta", "purpose": "Mono eyebrows, counts, captions, pager, colophon." }
+    },
+    "shadows": [
+      { "name": "focus-halo", "value": "0 0 0 4px #C23D2E", "purpose": "Outer layer of the two-layer focus ring on red buttons (inner: 2px cream outline, 2px offset)." },
+      { "name": "input-focus-wash", "value": "0 0 0 2px rgba(194, 61, 46, 0.08)", "purpose": "Soft red glow under a focused field's red border." },
+      { "name": "hover-lift", "value": "0 8px 22px -12px rgba(26, 26, 30, 0.35)", "purpose": "Feature cards on hover/focus-within only, with a 2px rise." }
+    ],
+    "motion": [
+      { "name": "ease-micro", "value": "150ms ease", "purpose": "Colour, underline and border changes on links, buttons, inputs." },
+      { "name": "ease-standard", "value": "250ms ease-out", "purpose": "Card lift and component state transitions." },
+      { "name": "ease-emphasis", "value": "350ms ease-out", "purpose": "Larger reveals." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "760px" },
+      { "name": "lg", "value": "820px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Signal-red primary action; square, uppercase, tracked.",
+      "html": "<button class=\"ds-btn-primary\">Read the experiment</button>",
+      "css": ".ds-btn-primary { font-family: var(--font-body, 'Source Sans 3', sans-serif); font-weight: 600; font-size: 0.875rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.75em 1.5em; background: var(--accent-primary, #C23D2E); color: var(--text-on-dark, #F0EDE8); border: 1px solid var(--accent-primary, #C23D2E); border-radius: 0; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease; } .ds-btn-primary:hover { background: var(--accent-primary-hover, #A83428); border-color: var(--accent-primary-hover, #A83428); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--surface-primary, #FFFCF9); outline-offset: 2px; box-shadow: 0 0 0 4px var(--accent-primary, #C23D2E); }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Inverse ink button for secondary actions; turns signal red on hover.",
+      "html": "<button class=\"ds-btn-ink\">Browse all articles</button>",
+      "css": ".ds-btn-ink { font-family: var(--font-body, 'Source Sans 3', sans-serif); font-weight: 600; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; padding: 10px 20px; background: var(--text-primary, #1C1917); color: var(--surface-primary, #FFFCF9); border: 0; border-radius: 0; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-ink:hover { background: var(--accent-primary, #C23D2E); } .ds-btn-ink:focus-visible { outline: 2px solid var(--accent-primary, #C23D2E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Square filter chips with a mono label; selected inverts to ink.",
+      "html": "<div class=\"ds-filters\"><span class=\"ds-filters-lbl\">Filter</span><button class=\"ds-chip ds-chip-on\">All</button><button class=\"ds-chip\">Umbraco</button><button class=\"ds-chip\">AI</button></div>",
+      "css": ".ds-filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } .ds-filters-lbl { font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary, #57534E); } .ds-chip { font-family: var(--font-body, 'Source Sans 3', sans-serif); font-size: 13px; padding: 5px 12px; border: 1px solid var(--border-medium, #C4BCB4); background: var(--surface-primary, #FFFCF9); color: var(--text-primary, #1C1917); border-radius: 0; cursor: pointer; letter-spacing: 0.01em; transition: border-color 150ms ease; } .ds-chip:hover { border-color: var(--text-primary, #1C1917); } .ds-chip:focus-visible { outline: 2px solid var(--accent-primary, #C23D2E); outline-offset: 2px; } .ds-chip-on { background: var(--text-primary, #1C1917); color: var(--surface-primary, #FFFCF9); border-color: var(--text-primary, #1C1917); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Square field with a stone border; focus turns the border signal red with a faint wash.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-lbl\">Email</span><input class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-field { display: block; max-width: 360px; } .ds-field-lbl { display: block; font-family: var(--font-body, 'Source Sans 3', sans-serif); font-weight: 600; font-size: 0.875rem; margin-bottom: 6px; color: var(--text-primary, #1C1917); } .ds-input { width: 100%; font-family: var(--font-body, 'Source Sans 3', sans-serif); font-size: 1rem; line-height: 1.5; color: var(--text-primary, #1C1917); background: var(--surface-primary, #FFFCF9); border: 1px solid var(--border-medium, #C4BCB4); border-radius: 0; padding: 0.625rem 0.875rem; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: var(--text-tertiary, #78716C); opacity: 1; } .ds-input:focus { outline: 0; border-color: var(--accent-primary, #C23D2E); box-shadow: 0 0 0 2px rgba(194, 61, 46, 0.08); }"
+    },
+    {
+      "name": "Site Nav",
+      "kind": "nav",
+      "description": "Compact sticky head: serif wordmark with italic part, sans links with an underline cue.",
+      "html": "<header class=\"ds-head\"><p class=\"ds-wordmark\">AI <em>Sketchlab</em></p><nav class=\"ds-nav\"><a href=\"#\" class=\"is-current\">Articles</a><a href=\"#\">Guides</a><a href=\"#\">Experiments</a><a href=\"#\">Contact</a></nav></header>",
+      "css": ".ds-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 18px 32px; border-bottom: 1px solid var(--border-light, #E0DAD4); background: var(--surface-primary, #FFFCF9); } .ds-wordmark { font-family: var(--font-display, 'Cormorant Garamond', serif); font-weight: 500; font-size: 22px; letter-spacing: -0.015em; margin: 0; color: var(--text-primary, #1C1917); } .ds-wordmark em { font-style: italic; font-weight: 400; } .ds-nav { display: flex; gap: 22px; flex-wrap: wrap; } .ds-nav a { font-family: var(--font-body, 'Source Sans 3', sans-serif); font-size: 14px; color: var(--text-primary, #1C1917); text-decoration: none; letter-spacing: 0.01em; border-bottom: 1px solid transparent; transition: border-color 150ms ease; } .ds-nav a.is-current { font-weight: 600; border-bottom-color: var(--text-primary, #1C1917); } .ds-nav a:hover, .ds-nav a:focus-visible { border-bottom-color: var(--accent-primary, #C23D2E); } .ds-nav a:focus-visible { outline: 2px solid var(--accent-primary, #C23D2E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Article Card",
+      "kind": "card",
+      "refersTo": "card-article",
+      "description": "Square 4:3 thumb (Dark Constructivism placeholder when imageless), mono meta, serif title.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-thumb\"></div><p class=\"ds-card-meta\">Nov 2026 · 6 min</p><h3 class=\"ds-card-title\"><a href=\"#\">Co-writing with Ella in the backoffice</a></h3><p class=\"ds-card-text\">What changed when the copilot started drafting alongside us.</p></article>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 10px; max-width: 340px; } .ds-card-thumb { aspect-ratio: 4/3; background-color: #1A1A1E; background-image: linear-gradient(28deg, transparent 0 67%, #C23D2E 67% 68.6%, transparent 68.6%), linear-gradient(28deg, transparent 0 31%, #3A3A42 31% 32.3%, transparent 32.3%), linear-gradient(122deg, #252530 0 46%, transparent 46%); } .ds-card-meta { margin: 0; font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary, #57534E); } .ds-card-title { margin: 0; font-family: var(--font-display, 'Cormorant Garamond', serif); font-weight: 400; font-size: 1.375rem; line-height: 1.2; text-transform: none; letter-spacing: 0; } .ds-card-title a { color: var(--text-primary, #1C1917); text-decoration: none; transition: color 150ms ease; } .ds-card-title a:hover { color: var(--accent-primary, #C23D2E); } .ds-card-title a:focus-visible { outline: 2px solid var(--accent-primary, #C23D2E); outline-offset: 2px; } .ds-card-text { margin: 0; font-family: var(--font-body, 'Source Sans 3', sans-serif); font-size: 0.875rem; line-height: 1.5; color: var(--text-secondary, #57534E); }"
+    },
+    {
+      "name": "Page Head",
+      "kind": "custom",
+      "refersTo": "page-head",
+      "description": "Signature text-led header: mono eyebrow, display H1 with italic phrase, italic dek, red rule.",
+      "html": "<header class=\"ds-page-head\"><p class=\"ds-eye\">Guides</p><h1 class=\"ds-ph-title\">Working <em>with</em> the machine</h1><p class=\"ds-dek\">Notes from a site written by a person and an AI, side by side.</p><div class=\"ds-rule\"></div></header>",
+      "css": ".ds-page-head { padding: 72px 32px 56px; background: var(--surface-primary, #FFFCF9); border-bottom: 1px solid var(--border-light, #E0DAD4); } .ds-eye { font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-secondary, #57534E); margin: 0 0 18px; } .ds-ph-title { font-family: var(--font-display, 'Cormorant Garamond', serif); font-weight: 400; font-size: clamp(2.5rem, calc(1.8rem + 2.5vw), 4rem); line-height: 1.03; letter-spacing: -0.02em; margin: 0 0 16px; max-width: 22ch; color: var(--text-primary, #1C1917); } .ds-ph-title em { font-style: italic; font-weight: 300; } .ds-dek { font-family: var(--font-display, 'Cormorant Garamond', serif); font-style: italic; font-weight: 300; font-size: clamp(1.1rem, calc(1rem + .4vw), 1.375rem); line-height: 1.4; color: var(--text-secondary, #57534E); margin: 0; max-width: 48ch; } .ds-rule { width: 48px; height: 1px; background: var(--accent-primary, #C23D2E); margin: 28px 0 0; }"
+    },
+    {
+      "name": "Pull Quote",
+      "kind": "custom",
+      "description": "Light serif italic with a 3px signal-red bar.",
+      "html": "<blockquote class=\"ds-pull\">The design lets both hands show instead of blending them into a neutral middle.</blockquote>",
+      "css": ".ds-pull { font-family: var(--font-display, 'Cormorant Garamond', serif); font-size: 1.75rem; font-weight: 300; font-style: italic; line-height: 1.3; letter-spacing: -0.01em; border-left: 3px solid var(--accent-primary, #C23D2E); padding-left: 1.5rem; margin: 0; max-width: 75%; color: var(--text-primary, #1C1917); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Warm Paper, Dark Machine",
+    "overview": "Two materials share every page. The first is warm paper: cream and linen surfaces, warm-stone ink, a humanist serif for headlines and decks, and a soft sans for running prose. It is the human hand, the author writing for a reader. The second is the dark machine: near-black Dark Constructivism imagery behind the mastheads, hard geometric planes, mono-type eyebrows and colophons, square corners, hairline rules. It is the system that helps write, illustrate, and ship the site.\n\nThe tone is warm, technical, uncanny, and it forms at the seam between the two rather than inside either. The paper is never slick and the machine is never cosy; one signal-red stroke runs between them as the only loud colour, shared by the annotator's pen on the page and the force line in the imagery. The site is a specimen of AI-assisted publishing, so the design lets both hands show instead of blending them into a neutral middle.\n\nDensity is editorial: generous vertical rhythm, a 780px reading column for prose, a 1160px frame for listings. Nothing is rounded, nothing floats on a shadow; structure comes from type, rules, and the light/dark split.",
+    "keyCharacteristics": [
+      "Warm-stone light surfaces for reading; near-black only for imagery, mastheads, and code.",
+      "Cormorant Garamond display (often italic for decks and emphasis) against Source Sans 3 body and IBM Plex Mono labels.",
+      "Square corners everywhere (radius 0); hairline 1px rules instead of shadows.",
+      "A single signal red for action, focus, and the accent rule; bronze for inline links.",
+      "Uppercase, letter-spaced sans for UI labels; mono, wider-spaced, for metadata."
+    ],
+    "rules": [
+      { "name": "The One Red Rule", "body": "Signal Red is the only saturated hue in the UI. It marks action, focus, and emphasis, and nothing else competes with it. A second loud accent breaks the system.", "section": "colors" },
+      { "name": "The Machine Stays in the Picture Rule", "body": "The Dark Constructivism range (`--dc-*`) is for imagery, mastheads, and code. It is never used as a general UI surface on reading pages.", "section": "colors" },
+      { "name": "The Two Voices Rule", "body": "Serif speaks (headlines, decks, quotes); sans and mono operate (labels, nav, metadata). A serif label or a sans headline crosses the voices and flattens the juxtaposition.", "section": "typography" },
+      { "name": "The Italic Is the Human Rule", "body": "Light Cormorant italic is reserved for the authored voice: decks, pull quotes, emphasised words inside headings and wordmarks. Don't use it for UI.", "section": "typography" },
+      { "name": "The Ruled, Not Raised Rule", "body": "Separate things with a 1px Hairline Stone rule or a surface step, not a shadow. If a component seems to need elevation, give it a rule or a darker ground.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep corners square (0px) on every new component; circles only for true circular forms.",
+      "Do use Signal Red (#C23D2E) for the primary action, focus, and one accent per view, and nothing decorative.",
+      "Do set inline links in Ink Bronze (#7E5F3F), underlined at 1px with a 0.15em offset; thicken on hover.",
+      "Do pair every hover/focus colour change with a non-colour cue (underline, weight, or ring).",
+      "Do put metadata, eyebrows, counts and captions in IBM Plex Mono, uppercase, letter-spaced.",
+      "Do separate regions with 1px Hairline Stone (#E0DAD4) rules and surface steps.",
+      "Do build on the CSS custom properties in `typography.css` and `tokens-extras.css` rather than raw hex."
+    ],
+    "donts": [
+      "Don't round corners or add resting drop shadows to cards, buttons, or panels.",
+      "Don't introduce a second saturated accent alongside Signal Red.",
+      "Don't use the Dark Constructivism range as a general UI surface on reading pages; it belongs to imagery, mastheads, and code.",
+      "Don't set headings or decks in the sans, or UI labels in the serif.",
+      "Don't set body-size text in Warm Bronze (#8B6B4A) on Linen; it fails AA (4.31:1). Use Ink Bronze.",
+      "Don't adopt agency (Diagram) branding; the site keeps its own identity."
+    ]
+  }
+}

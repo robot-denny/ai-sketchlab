@@ -18,10 +18,10 @@
  *       promotes an `<h3>` to `<h2>` will NOT fail any test in this suite.
  *       Semantic regression coverage requires separate axe-core or role-
  *       assertion specs (not in this bundle).
- *     - `latestArticlesRow` masks its `.entries` card grid for stability;
- *       link text and focus rings inside cards are therefore invisible to
- *       this spec. Ensure a separate semantic/axe spec covers those if it
- *       matters.
+ *     - Article-driven surfaces (home latest, blog archive, article page,
+ *       latestArticlesRow) run `stabilizeArticleContent` first, which swaps
+ *       published content for fixed specimen content. Publishing or editing
+ *       a post must never require a baseline regen.
  *
  * Block-to-page mapping (canonical render surfaces on the running site):
  *
@@ -33,7 +33,7 @@
  *   iconLinkRow             -> NO RENDER SURFACE on the demo site (skipped, see spec)
  *   imageCarouselRow        -> /guides/component-guide/ (.image-carousel, first)
  *   imageRow                -> /guides/component-guide/ (.image, first)
- *   latestArticlesRow       -> /guides/component-guide/ (.latest-articles-row, mask cards)
+ *   latestArticlesRow       -> /guides/component-guide/ (.latest-articles-row, stabilized cards)
  *   richTextRow             -> /guides/component-guide/ (.richtext, first non-label instance)
  *   typographyShowcaseBlock -> /guides/styleguide/ ([data-block-alias="typographyShowcaseBlock"])
  *   videoRow                -> /guides/component-guide/ (.row:has(.youtube-player))
@@ -67,15 +67,15 @@
  * Page-to-template mapping (Step 6 — `tests/e2e/pages/*.screenshot.spec.ts`):
  *
  *   home                    -> `/` (always; root URL is structural, safe to hardcode)
- *                              Mask: latestArticles + standard timestamp selectors.
+ *                              stabilizeArticleContent (section.latest) + timestamp mask.
  *   articleList             -> Looked up via header/nav walk for a link whose
  *                              destination renders `<main class="archive-page">`
  *                              (the unique articleList.cshtml wrapper).
- *                              Mask: .article-grid-card, .byline, time/.post-meta,
- *                              .pagination.
+ *                              stabilizeArticleContent (cards, year group, count,
+ *                              pager) + timestamp mask.
  *   article                 -> 2-hop: home → articleList nav → first
- *                              `.article-grid-card a[href]`. Mask: .byline,
- *                              section.next, time/.post-meta.
+ *                              `.article-grid-card a[href]`, then
+ *                              stabilizeArticleContent (head, hero, body, next).
  *   experimentsLandingPage  -> Looked up via header/nav/footer walk for a link
  *                              whose destination renders the blockgrid umb-block-grid
  *                              wrapper (the unique experiments surface).
@@ -232,13 +232,202 @@ export async function discoverBlockOnPage(
 }
 
 /**
- * Common dynamic-region masks. Use individually per-spec -- most blocks don't
- * need them, but `latestArticlesRow` and any block that includes a timestamp
- * benefits from masking.
+ * Replace editor-authored article content with fixed specimen content, in
+ * place, so article-driven screenshots test the TEMPLATE (layout, CSS, card
+ * chrome) rather than whatever was published last.
+ *
+ * Why not masks: a mask paints over a region but keeps its box, and every
+ * article-driven surface changes SIZE with its content — a longer title wraps
+ * a card, a new post adds a grid row, a different "first article" has a
+ * different body length. Size changes fail `toHaveScreenshot` regardless of
+ * masking, so publishing or editing any post used to force a baseline regen.
+ * Normalising the content first makes the geometry deterministic, which also
+ * lets these regions be baseline-tested instead of masked out.
+ *
+ * Covers every surface that renders article data, each only if present:
+ *   - `.article-grid-card` (blog archive, latestArticlesRow, search): thumb,
+ *     meta, title, excerpt. Each `.entries` grid is trimmed to `maxCards`.
+ *   - `main.archive-page`: collapsed to one year group; `.filters .count` and
+ *     `.pager` get fixed contents.
+ *   - Home `section.latest`: featured + 3-up entries, "Updated <month>" label.
+ *   - Article page: kicker, H1, dek, byline, hero image, rich-text body, and
+ *     the previous/next section. Missing optional parts are created so every
+ *     article renders the same structure.
+ *
+ * Not covered here: Razor rendering of rich-text content (covered by the
+ * richTextRow block specs) and the imageless-card placeholder (covered by
+ * articleCardPlaceholder.spec.ts) — every thumb gets the specimen image.
+ *
+ * Call AFTER `prepareForScreenshot`; it waits for the swapped images to decode.
  */
-export function dynamicRegionMasks(page: Page): { latestArticles: Locator; publishedDates: Locator } {
+export async function stabilizeArticleContent(page: Page, options: { maxCards?: number } = {}): Promise<void> {
+  const maxCards = options.maxCards ?? 6;
+  await page.evaluate(async (max) => {
+    const specimenImage = (w: number, h: number): string =>
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">` +
+          `<rect width="${w}" height="${h}" fill="#252530"/>` +
+          `<polygon points="0,0 ${w * 0.46},0 ${w * 0.3},${h} 0,${h}" fill="#1A1A1E"/>` +
+          `<line x1="${w * 0.62}" y1="0" x2="${w * 0.48}" y2="${h}" stroke="#C23D2E" stroke-width="${w * 0.012}"/>` +
+          `</svg>`,
+      );
+    const TITLE = 'A specimen article title that wraps onto two lines';
+    const SUB =
+      'A fixed excerpt used by visual regression tests so card height never depends on published content.';
+    const META = 'Jan 1, 2026';
+    const READ = '5 min read';
+    const PARA =
+      'Specimen body copy. This paragraph stands in for editor-authored content so the article template ' +
+      'renders at a fixed length, letting the screenshot catch layout and typography changes without ' +
+      'reacting to new or edited posts.';
+
+    const setText = (root: ParentNode, sel: string, text: string): void => {
+      root.querySelectorAll<HTMLElement>(sel).forEach((el) => {
+        el.textContent = text;
+      });
+    };
+    const setImages = (root: ParentNode, sel: string, w: number, h: number): void => {
+      root.querySelectorAll<HTMLImageElement>(sel).forEach((img) => {
+        img.removeAttribute('srcset');
+        img.loading = 'eager';
+        img.src = specimenImage(w, h);
+      });
+    };
+    const ensureThumbImage = (thumb: Element, w: number, h: number): void => {
+      if (!thumb.querySelector('img')) {
+        thumb.replaceChildren(Object.assign(document.createElement('img'), { alt: '' }));
+      }
+      setImages(thumb, 'img', w, h);
+    };
+    const ensureChild = (parent: Element, sel: string, html: string, after?: Element | null): Element => {
+      const existing = parent.querySelector(sel);
+      if (existing) return existing;
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html.trim();
+      const el = tpl.content.firstElementChild!;
+      if (after) after.after(el);
+      else parent.prepend(el);
+      return el;
+    };
+
+    // ── Archive page: one year group, fixed count + pager ──────────
+    const archive = document.querySelector('main.archive-page');
+    if (archive) {
+      const years = Array.from(archive.querySelectorAll('h2.year'));
+      const groups = Array.from(archive.querySelectorAll(':scope > .entries'));
+      years.slice(1).forEach((el) => el.remove());
+      groups.slice(1).forEach((el) => el.remove());
+      if (years[0]) years[0].textContent = '2026';
+      const pager = archive.querySelector('.pager, .pagination');
+      if (pager) {
+        pager.innerHTML = '<span class="on">1</span> <a href="#">2</a> <a href="#">Next →</a>';
+      }
+    }
+    setText(document, '.filters .count', '12 essays · 2026');
+
+    // ── Article cards (archive, latestArticlesRow, search) ─────────
+    document.querySelectorAll('.entries').forEach((grid) => {
+      Array.from(grid.querySelectorAll(':scope > .article-grid-card'))
+        .slice(max)
+        .forEach((el) => el.remove());
+    });
+    document.querySelectorAll('.article-grid-card').forEach((card) => {
+      const thumb = card.querySelector('.card-thumb');
+      if (thumb) ensureThumbImage(thumb, 640, 480);
+      const num = card.querySelector('.card-num');
+      if (num) num.innerHTML = `${META} <span> · </span> ${READ}`;
+      setText(card, '.card-title a', TITLE);
+      const title = card.querySelector('.card-title');
+      if (title) ensureChild(card, '.card-sub', `<p class="card-sub"></p>`, title);
+      setText(card, '.card-sub', SUB);
+      setText(card, '.byline', 'by Specimen Author');
+    });
+
+    // ── Home "The latest" section ──────────────────────────────────
+    const latest = document.querySelector('section.latest');
+    if (latest) {
+      setText(latest, '.section-head .m', 'Updated January 2026');
+      const feature = latest.querySelector('article.feature');
+      if (feature) {
+        const thumb = feature.querySelector('.thumb');
+        if (thumb) ensureThumbImage(thumb, 960, 768);
+        setText(feature, '.num', `01 · ${META} · ${READ}`);
+        setText(feature, 'h2 a', TITLE);
+        const h2 = feature.querySelector('h2');
+        if (h2?.parentElement) ensureChild(h2.parentElement, '.sub', '<p class="sub"></p>', h2);
+        setText(feature, '.sub', SUB);
+        setText(feature, '.meta', 'Posted by Specimen Author');
+      }
+      latest.querySelectorAll('.grid > article.entry').forEach((entry, i) => {
+        const thumb = entry.querySelector('.thumb');
+        if (thumb) ensureThumbImage(thumb, 640, 480);
+        setText(entry, '.num', `0${i + 2} · ${META} · ${READ}`);
+        setText(entry, 'h3 a', TITLE);
+        const h3 = entry.querySelector('h3');
+        if (h3) ensureChild(entry, '.sub', '<p class="sub"></p>', h3);
+        setText(entry, '.sub', SUB);
+        setText(entry, '.meta', 'Posted by Specimen Author');
+      });
+    }
+
+    // ── Article page ───────────────────────────────────────────────
+    const artHead = document.querySelector('header.art-head');
+    if (artHead) {
+      ensureChild(artHead, '.kicker', '<p class="kicker"></p>');
+      setText(artHead, '.kicker', 'Specimen Topic');
+      setText(artHead, 'h1', TITLE);
+      ensureChild(artHead, '.dek', '<p class="dek"></p>', artHead.querySelector('h1'));
+      setText(artHead, '.dek', SUB);
+      const byline = artHead.querySelector('.byline');
+      if (byline) {
+        byline.innerHTML =
+          '<span>by <b>Specimen Author</b></span> <span class="sep">·</span> ' +
+          `<span>January 1, 2026</span> <span class="sep">·</span> <span>${READ}</span>`;
+      }
+      const article = artHead.closest('article');
+      if (article) {
+        const hero = ensureChild(article, 'figure.art-hero', '<figure class="art-hero"></figure>', artHead);
+        hero.querySelector('figcaption')?.remove();
+        ensureThumbImage(hero, 1600, 900);
+        const body = article.querySelector('.art-body');
+        if (body) {
+          body.innerHTML =
+            '<div class="umb-block-list"><div class="richtext">' +
+            `<p class="lead">${PARA}</p><p>${PARA}</p>` +
+            `<h2>A specimen section heading</h2><p>${PARA}</p>` +
+            `<ul><li><p>First specimen list item.</p></li><li><p>Second specimen list item.</p></li>` +
+            `<li><p>Third specimen list item.</p></li></ul>` +
+            `<h3>A specimen subheading</h3><p>${PARA} <a href="#">An inline link</a> and <code>inline code</code>.</p>` +
+            `<blockquote><p>${SUB}</p></blockquote><p>${PARA}</p>` +
+            '</div></div>';
+        }
+      }
+    }
+    const next = document.querySelector('section.next');
+    if (next) {
+      next.innerHTML =
+        '<div><p class="eye" id="next-heading">Previously</p>' +
+        `<h4><a href="#">${TITLE}</a></h4><p>${SUB}</p></div>` +
+        '<div><p class="eye">Next</p>' +
+        `<h4><a href="#">${TITLE}</a></h4><p>${SUB}</p></div>`;
+    }
+
+    // Swapped images must be decoded before the screenshot is taken.
+    await Promise.all(
+      Array.from(document.images)
+        .filter((img) => img.src.startsWith('data:image/svg+xml'))
+        .map((img) => img.decode().catch(() => undefined)),
+    );
+  }, maxCards);
+}
+
+/**
+ * Common dynamic-region masks. Use individually per-spec -- most blocks don't
+ * need them. Article-card grids are NOT masked; use `stabilizeArticleContent`.
+ */
+export function dynamicRegionMasks(page: Page): { publishedDates: Locator } {
   return {
-    latestArticles: page.locator('.latest-articles-row .entries'),
     publishedDates: page.locator('time, .post-meta, .article-meta'),
   };
 }

@@ -16,7 +16,7 @@ namespace UmbracoProject.Features.Infrastructure;
 // non-deployable; this middleware is deployable and environment-agnostic.
 //
 // It also carries one TEMPORARY 302 placeholder redirect:
-//   /cantrip → /blog/an-agentic-development-toolkit-for-cross-functional-teams/
+//   /cantrip → /blog/cantrip/
 // /cantrip has no content node yet. Because this middleware runs before Umbraco's
 // content routing, the entry would shadow the real page — REMOVE it in the same
 // change that publishes the /cantrip node.
@@ -38,7 +38,7 @@ public class GuideRedirectMiddleware
     {
         ("/styleguide/components", "/styleguide/components/", "/guides/component-guide", StatusCodes.Status301MovedPermanently),
         ("/styleguide", "/styleguide/", "/guides/styleguide", StatusCodes.Status301MovedPermanently),
-        ("/cantrip", "/cantrip/", "/blog/an-agentic-development-toolkit-for-cross-functional-teams/", StatusCodes.Status302Found),
+        ("/cantrip", "/cantrip/", "/blog/cantrip/", StatusCodes.Status302Found),
     };
 
     public async Task InvokeAsync(HttpContext context)

@@ -48,7 +48,7 @@ public class GuideRedirectMiddlewareTests
     [InlineData("/cantrip")]
     [InlineData("/cantrip/")]
     [InlineData("/Cantrip")]
-    public async Task InvokeAsync_CantripPlaceholder_302sToToolkitPost(string path)
+    public async Task InvokeAsync_CantripPlaceholder_302sToCantripPost(string path)
     {
         var middleware = Build(out var nextWasCalled);
         var context = new DefaultHttpContext();
@@ -57,7 +57,7 @@ public class GuideRedirectMiddlewareTests
         await middleware.InvokeAsync(context);
 
         Assert.Equal(StatusCodes.Status302Found, context.Response.StatusCode);
-        Assert.Equal("/blog/an-agentic-development-toolkit-for-cross-functional-teams/", context.Response.Headers.Location);
+        Assert.Equal("/blog/cantrip/", context.Response.Headers.Location);
         Assert.False(nextWasCalled(), "a matched placeholder path must short-circuit the pipeline");
     }
 

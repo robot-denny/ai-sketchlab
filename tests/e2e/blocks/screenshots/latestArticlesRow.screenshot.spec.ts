@@ -21,7 +21,10 @@ test.describe('Screenshot: Block List latestArticlesRow', () => {
       '/guides/component-guide/',
       '.latest-articles-row',
     );
-    await stabilizeArticleContent(page);
+    // One row of three keeps the block inside a single viewport. Taller
+    // element captures are scroll-stitched, and the sticky .site-head gets
+    // painted across the middle of the cards.
+    await stabilizeArticleContent(page, { maxCards: 3 });
     const masks = dynamicRegionMasks(page);
     await expect(block).toHaveScreenshot(
       'latestArticlesRow.png',
